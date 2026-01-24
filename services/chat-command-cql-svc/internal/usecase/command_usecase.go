@@ -17,14 +17,16 @@ type CommandUseCase interface {
 }
 
 type commandUseCaseImpl struct {
-	messageRepository repository.MessageRepository
-	log               logs.Log
+	messageRoomRepository repository.MessageByRoomIdRepo
+	messageUserRepository repository.MessageByUserIdRepo
+	log                   logs.Log
 }
 
-func NewCommandUseCase(messageRepository repository.MessageRepository, log logs.Log) CommandUseCase {
+func NewCommandUseCase(messageRoomRepository repository.MessageByRoomIdRepo, messageUserRepository repository.MessageByUserIdRepo, log logs.Log) CommandUseCase {
 	return &commandUseCaseImpl{
-		messageRepository: messageRepository,
-		log:               log,
+		messageRoomRepository: messageRoomRepository,
+		messageUserRepository: messageUserRepository,
+		log:                   log,
 	}
 }
 
@@ -40,7 +42,7 @@ func (uc *commandUseCaseImpl) PersistChat(ctx context.Context, request *event.Me
 	duration.Seconds()
 	uc.log.Info("Message created at", zap.String("created_at", request.CreatedAt), zap.Float64("duration_since_created", duration.Seconds()))
 
-	message := &entity.Message{
+	message := &entity.MessageByRoom{
 		ID:        request.ID,
 		UUID:      request.UUID,
 		RoomID:    request.RoomID,
@@ -52,7 +54,21 @@ func (uc *commandUseCaseImpl) PersistChat(ctx context.Context, request *event.Me
 
 	fmt.Println("Persisting message:", message)
 
-	if err := uc.messageRepository.Insert(message); err != nil {
+	if err := uc.messageRoomRepository.Insert(message); err != nil {
+		return err
+	}
+
+	messageByUser := &entity.MessageByUser{
+		UserID:    request.UserID,
+		CreatedAt: createdAt,
+		MessageId: request.ID,
+		RoomID:    request.RoomID,
+		Content:   request.Content,
+	}
+
+	fmt.Println("Persisting message by user id:", message)
+
+	if err := uc.messageUserRepository.Insert(messageByUser); err != nil {
 		return err
 	}
 

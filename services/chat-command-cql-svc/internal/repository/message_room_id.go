@@ -6,21 +6,21 @@ import (
 	"time"
 )
 
-type messageRepository struct {
+type messageByRoomIdRepo struct {
 	session DB
 }
 
-type MessageRepository interface {
-	Insert(message *entity.Message) error
-	FindManyByRoomID(roomID string, limit int) (*[]*entity.Message, error)
+type MessageByRoomIdRepo interface {
+	Insert(message *entity.MessageByRoom) error
+	FindManyByRoomID(roomID string, limit int) (*[]*entity.MessageByRoom, error)
 	SoftDelete(id string) error
 }
 
-func NewMessageRepository(session DB) MessageRepository {
-	return &messageRepository{session: session}
+func NewMessageRoomRepository(session DB) MessageByRoomIdRepo {
+	return &messageByRoomIdRepo{session: session}
 }
 
-func (r *messageRepository) Insert(message *entity.Message) error {
+func (r *messageByRoomIdRepo) Insert(message *entity.MessageByRoom) error {
 	query := `INSERT INTO messages (id, uuid, room_id, user_id, username, content, created_at) 
 	          VALUES (?, ?, ?, ?, ?, ?, ?)`
 
@@ -40,15 +40,15 @@ func (r *messageRepository) Insert(message *entity.Message) error {
 	return nil
 }
 
-func (r *messageRepository) FindManyByRoomID(roomID string, limit int) (*[]*entity.Message, error) {
-	var messages []*entity.Message
+func (r *messageByRoomIdRepo) FindManyByRoomID(roomID string, limit int) (*[]*entity.MessageByRoom, error) {
+	var messages []*entity.MessageByRoom
 
 	query := `SELECT id, uuid, room_id, user_id, username, content, created_at, deleted_at 
 	          FROM messages WHERE room_id = ? LIMIT ?`
 
 	iter := r.session.Query(query, roomID, limit).Iter()
 
-	var msg entity.Message
+	var msg entity.MessageByRoom
 	for iter.Scan(
 		&msg.ID,
 		&msg.UUID,
@@ -71,7 +71,7 @@ func (r *messageRepository) FindManyByRoomID(roomID string, limit int) (*[]*enti
 	return &messages, nil
 }
 
-func (r *messageRepository) SoftDelete(id string) error {
+func (r *messageByRoomIdRepo) SoftDelete(id string) error {
 	query := `UPDATE messages SET deleted_at = ? WHERE id = ?`
 
 	q := r.session.Query(query, time.Now(), id)

@@ -2,7 +2,7 @@ package entity
 
 import "time"
 
-type Message struct {
+type MessageByRoom struct {
 	ID        string     `json:"id"`
 	UUID      string     `json:"uuid"`
 	RoomID    string     `json:"room_id"`
