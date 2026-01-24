@@ -21,8 +21,10 @@ func main() {
 	kafkaConsumer := config.NewKafkaConsumer(logger)
 	cqlClient, err := config.NewCQLDB()
 
-	messageRepository := repository.NewMessageRepository(cqlClient)
-	commandAsyncUseCase := usecase.NewCommandUseCase(messageRepository, logger)
+	messageRoomRepository := repository.NewMessageRoomRepository(cqlClient)
+	messageUserRepository := repository.NewMessageByUserIdRepo(cqlClient)
+
+	commandAsyncUseCase := usecase.NewCommandUseCase(messageRoomRepository, messageUserRepository, logger)
 	messageConsumer := consumer.NewMessageConsumerImpl(commandAsyncUseCase, logger)
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)

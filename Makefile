@@ -1,7 +1,7 @@
 include .env
 
-USER_MIGRATIONS_DIR= services/user-svc/db/migration
-ROOM_MIGRATIONS_DIR= services/room-svc/db/migration
+USER_MIGRATIONS_DIR= services/user-svc/db/migrations
+ROOM_MIGRATIONS_DIR= services/room-svc/db/migrations
 
 DB_URL = "postgres://${DB_USERNAME}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}?sslmode=disable&TimeZone=Asia/Jakarta"
 CQL_DB_URL = "host=localhost port=9042 keyspace=messaging_service"

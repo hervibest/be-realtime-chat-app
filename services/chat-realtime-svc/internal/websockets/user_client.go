@@ -75,6 +75,7 @@ func (c *UserClient) Subscriber(done chan struct{}) {
 	}
 
 	if len(latestMessagesPb.Message) != 0 && latestMessagesPb.Message != nil {
+		c.Log.Info("Writting data from latest message ", zap.Int("message length : ", len(latestMessagesPb.Message)))
 		for _, msg := range latestMessagesPb.Message {
 			event := &event.Message{
 				ID:        msg.GetId(),
