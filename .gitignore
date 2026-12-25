@@ -1,2 +1,43 @@
+# Environment & secrets
 .env
+.env.*
+!.env.example
+
+# Go binaries, build artifacts & test/coverage output
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.txt
+coverage.html
+bin/
+dist/
+tmp/
+go.work
+go.work.sum
+
+# GoLand / JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Other editors
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+*.pid
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Project notes
 todo.md
