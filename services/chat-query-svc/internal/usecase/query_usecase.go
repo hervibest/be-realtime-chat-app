@@ -30,6 +30,7 @@ func NewQueryUseCase(messageCQLRepository repository.MessageCQLRepository, messa
 		messageCQLRepository:     messageCQLRepository,
 		messageElasticRepository: messageElasticRepository,
 		roomAdapter:              roomAdapter,
+		customValidator:          customValidator,
 		log:                      log,
 	}
 }
@@ -49,11 +50,14 @@ func (uc *queryUseCaseImpl) SearchMessages(ctx context.Context, params *model.Se
 	}
 
 	_, err := uc.roomAdapter.GetRoom(ctx, params.RoomID)
-	if appErr, ok := err.(*helper.AppError); ok {
-		if appErr.Code == errorcode.ErrUserNotFound {
-			return nil, helper.NewUseCaseError(errorcode.ErrUserNotFound, "Room not found")
+	if err != nil {
+		if appErr, ok := err.(*helper.AppError); ok {
+			if appErr.Code == errorcode.ErrUserNotFound {
+				return nil, helper.NewUseCaseError(errorcode.ErrUserNotFound, "Room not found")
+			}
+			return nil, appErr
 		}
-		return nil, appErr
+		return nil, err
 	}
 
 	messages, err := uc.messageElasticRepository.SearchMessages(params)

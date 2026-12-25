@@ -53,11 +53,6 @@ Minimum engineering standards and verified known issues for **be-realtime-chat-a
 
 | Severity | Area | Issue | Location |
 | --- | --- | --- | --- |
-| **High** | Build / Toolchain | `github.com/bytedance/sonic@v1.13.3` fails to compile on Go 1.24+ (`undefined: GoMapIterator`). Pin Go `1.23.9` or upgrade `sonic`. | `go.mod` |
-| **High** | `chat-query-svc` | `NewQueryUseCase` does not assign `customValidator: customValidator`, causing a nil pointer dereference panic in `SearchMessages`. | `services/chat-query-svc/internal/usecase/query_usecase.go` |
-| **High** | `chat-realtime-svc` | `Subscriber` logs `GetTenLatestMessage` errors without returning and immediately dereferences `latestMessagesPb.Message` (nil pointer panic). | `services/chat-realtime-svc/internal/websockets/user_client.go` |
-| **High** | `chat-realtime-svc` | `Publisher` sends on unbuffered `done` channel while `JoinRoom` also calls `close(done)`; if `Subscriber` exits early, `Publisher` can deadlock. | `services/chat-realtime-svc/internal/websockets/user_client.go`, `services/chat-realtime-svc/internal/usecase/chat_usecase.go` |
-| **Medium** | `chat-realtime-svc` | `JoinRoom` only returns `*helper.AppError` from `roomAdapter.GetRoom`; any other error falls through and panics on `room.Room.GetId()`. | `services/chat-realtime-svc/internal/usecase/chat_usecase.go` |
 | **Medium** | Infra / Search | `elasticsearch` and `kibana` are commented out in `docker-compose.yaml`; `chat-command-elastic-svc` currently does single-doc inserts instead of batching. | `docker-compose.yaml`, `services/chat-command-elastic-svc/internal/usecase/persist.go` |
 | **Low** | Tooling / Hygiene | `room-migrate-down-to-zero` in `Makefile` is missing `postgres ${DB_URL} down-to 0`. | `Makefile` |
 | **Low** | Tooling / Hygiene | Leftover duplicate file `message_cql_repository copy.go` and stray space in CQL migration filename `20250613090588_create_message_table .down.cql`. | `services/chat-query-svc/internal/repository/`, `services/chat-command-cql-svc/db/migrations/` |

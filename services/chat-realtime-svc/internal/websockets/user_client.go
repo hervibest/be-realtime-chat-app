@@ -71,10 +71,8 @@ func (c *UserClient) Subscriber(done chan struct{}) {
 
 	latestMessagesPb, err := c.QueryAdapter.GetTenLatestMessage(context.Background(), c.RoomID)
 	if err != nil {
-		c.Log.Error("Error when get ten latest message form query svc", zap.Error(err))
-	}
-
-	if len(latestMessagesPb.Message) != 0 && latestMessagesPb.Message != nil {
+		c.Log.Error("Error when get ten latest message from query svc", zap.Error(err))
+	} else if latestMessagesPb != nil && len(latestMessagesPb.Message) != 0 {
 		c.Log.Info("Writting data from latest message ", zap.Int("message length : ", len(latestMessagesPb.Message)))
 		for _, msg := range latestMessagesPb.Message {
 			event := &event.Message{
@@ -143,7 +141,7 @@ func (c *UserClient) Subscriber(done chan struct{}) {
 }
 func (c *UserClient) Publisher(done chan struct{}) error {
 	defer func() {
-		_ = c.Conn.Close()
+		_ = c.SafeClose()
 	}()
 
 	for {
@@ -152,7 +150,6 @@ func (c *UserClient) Publisher(done chan struct{}) error {
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 				log.Println("ReadMessage error:", err)
-				done <- struct{}{} // Signal the subscriber to stop
 			}
 			break
 		}

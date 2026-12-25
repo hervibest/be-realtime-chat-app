@@ -53,6 +53,10 @@ func (uc *chatUseCase) JoinRoom(ctx context.Context, conn *websocket.Conn, reque
 			}
 			return appErr
 		}
+		return err
+	}
+	if room == nil || room.Room == nil {
+		return helper.NewUseCaseError(errorcode.ErrUserNotFound, "Room not found")
 	}
 
 	client := &websockets.UserClient{
@@ -67,9 +71,9 @@ func (uc *chatUseCase) JoinRoom(ctx context.Context, conn *websocket.Conn, reque
 	}
 
 	done := make(chan struct{})
+	defer close(done)
 	go client.Subscriber(done)
-	client.Publisher(done)
-	close(done)
+	_ = client.Publisher(done)
 
 	return nil
 }
